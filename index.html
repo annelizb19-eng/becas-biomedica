@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Becas en ingeniería biomédica</title>
+<meta name="claude:search" content="Buscador y calendario de becas, maestrías, diplomados, cursos y certificaciones de ingeniería biomédica, ingeniería clínica, rehabilitación, biomecánica, robótica médica e imagen médica. Muestra cada convocatoria con su estado, días para el cierre, cobertura, costo, requisitos y enlace oficial, con filtros y la opción de marcar favoritas. Se ve como una etiqueta de farmacia en verde esmeralda y rosa, con un cronograma tipo Gantt de las convocatorias del año.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact
+   IDEA a pharmacy label / medicine box: blocks of colour, dosage-style facts
+   PICTURE a 12-month Gantt of every call window with today's line
+   COLOUR white ground, emerald block, pale pink block for the urgent figure, black ink; night #04140d
+   TYPE Schibsted Grotesk 800 titles + Schibsted Grotesk text
+   LAYOUT emerald header with figures; full-width calendar; filters; cards. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e8f4ee);--mute:light-dark(#4a5550,#9db5aa);--line:light-dark(#d9e2dd,#1d3a2d);--em:#00a86b;--emb:light-dark(#00a86b,#0d5a3b);--emi:light-dark(#000000,#effff7);--pk:light-dark(#ffd6e0,#4b1d2a);--pki:light-dark(#2a0a12,#ffe6ec);--card:light-dark(#ffffff,#071d13);--soft:light-dark(#f3f7f5,#0a2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}a{color:inherit}
+button,select,input{font:inherit;font-size:16px;color:inherit}:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--emb);color:var(--emi)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:12px 0 0;max-width:60ch;font-size:17px}
+.upd{font-size:14px;margin-top:14px;opacity:.85}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--emi);border:2px solid var(--emi)}
+.fg{background:var(--emb);padding:14px 16px}.fg b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1}.fg span{font-size:14px}
+.fg.next{grid-column:1/-1;background:var(--pk);color:var(--pki)}.fg.next b{font-size:clamp(20px,2.6vw,26px);line-height:1.15;margin-bottom:4px}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Becas y posgrados en ingeniería biomédica</h1>
+      <p>Becas, maestrías, diplomados, cursos y certificaciones de ingeniería clínica, rehabilitación, biomecánica, robótica e imagen médica, con fechas, costos y requisitos para postular.</p>
+      <div class="upd" id="upd">Cargando datos…</div>
+    </div>
+    <div class="figs" aria-live="polite">
+      <div class="fg"><b id="fOpen">–</b><span>abiertas ahora</span></div>
+      <div class="fg"><b id="fSoon">–</b><span>abren en los próximos 60 días</span></div>
+      <div class="fg next"><b id="fNext">–</b><span id="fNextD">próximo cierre</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.cal h2{font-size:clamp(22px,3vw,30px)}
+.cal .sub{color:var(--mute);margin:6px 0 18px;font-size:15px}
+.gantt{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.gr{display:grid;grid-template-columns:11em minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);min-height:34px}
+.gr:last-child{border-bottom:0}
+.gl{font-size:14px;font-weight:500;padding:6px 10px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;text-align:left;cursor:pointer;min-height:34px}
+.gl:hover{text-decoration:underline}
+.gt{position:relative;height:34px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/12))}
+.gb{position:absolute;top:8px;height:18px;border-radius:3px;background:var(--em);min-width:6px}
+.gb.est{background:repeating-linear-gradient(135deg,var(--em) 0 6px,color-mix(in srgb,var(--em) 55%,var(--bg)) 6px 10px)}
+.gb.off{background:color-mix(in srgb,var(--mute) 45%,var(--bg))}
+.gd{position:absolute;top:10px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);background:var(--ink)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:#e0355f;z-index:1}
+.gh .gt{background:none;height:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:13px;color:var(--mute)}
+.gh .gt span{padding:6px 0 6px 4px;white-space:nowrap;overflow:hidden}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:22px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;background:var(--em)}
+.key i.e{background:repeating-linear-gradient(135deg,var(--em) 0 5px,color-mix(in srgb,var(--em) 55%,var(--bg)) 5px 8px)}
+.key i.t{width:2px;background:#e0355f}.key i.d{width:10px;height:10px;transform:rotate(45deg);background:var(--ink)}
+@media(max-width:600px){.gr{grid-template-columns:minmax(0,1fr)}.gl{padding:6px 0 0}.gh .gt span:nth-child(even){visibility:hidden}.gh .gl{display:none}}
+</style>
+<section class="band cal">
+  <div class="wrap">
+    <h2>Calendario de convocatorias</h2>
+    <p class="sub">Noviembre 2026 a octubre 2027. Cada barra va de la apertura al cierre. Toca un nombre para ver la ficha.</p>
+    <div class="gantt" id="gantt"></div>
+    <div class="key"><span><i></i>Fecha oficial</span><span><i class="e"></i>Estimada por el ciclo anterior</span><span><i class="d"></i>Inicio de clases</span><span><i class="t"></i>Hoy</span></div>
+  </div>
+</section>
+
+<style>
+.fil{background:var(--soft);border-block:1px solid var(--line);position:sticky;top:0;z-index:5;padding-block:12px}
+.fil .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fil input,.fil select{height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px}
+.fil input{flex:1 1 220px}.fil select{flex:0 1 auto}
+.tg{height:44px;border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:0 14px;cursor:pointer;font-weight:500}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cnt{font-size:14px;color:var(--mute);margin-left:auto;white-space:nowrap}
+@media(max-width:600px){.fil{position:static}.fil select{flex:1 1 45%}.cnt{margin-left:0}}
+</style>
+<nav class="fil" aria-label="Filtros">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Buscar: país, universidad, robótica…" aria-label="Buscar">
+    <select id="fEst" aria-label="Estado"><option value="">Todos los estados</option><option value="abierta">Abiertas</option><option value="proxima">Por abrir</option><option value="sin">Sin fecha aún</option><option value="cerrada">Cerradas</option></select>
+    <select id="fTipo" aria-label="Tipo"><option value="">Todos los tipos</option><option value="beca">Becas</option><option value="maestria">Maestrías</option><option value="diplomado">Diplomados</option><option value="curso">Cursos</option><option value="certificacion">Certificaciones</option><option value="tesis">Fondos de tesis</option></select>
+    <select id="fArea" aria-label="Área"><option value="">Todas las áreas</option><option value="clinica">Ingeniería clínica y hospitalaria</option><option value="rehab">Rehabilitación y biomecánica</option><option value="robotica">Robótica médica</option><option value="imagen">Imagen médica</option><option value="general">Ingeniería biomédica general</option></select>
+    <select id="fFin" aria-label="Financiamiento"><option value="">Con o sin beca</option><option value="completa">Beca completa</option><option value="parcial">Beca parcial</option><option value="sin beca">Sin beca (pagado)</option></select>
+    <button class="tg" id="fSav" aria-pressed="false">Mis guardadas</button>
+    <span class="cnt" id="cnt"></span>
+  </div>
+</nav>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:90px}
+.c.hl{border-color:var(--em);box-shadow:0 0 0 3px color-mix(in srgb,var(--em) 35%,transparent)}
+.c h3{font-size:20px}
+.org{color:var(--mute);font-size:14px;margin-top:-4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.st{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.pill{font-weight:700;padding:4px 10px;border-radius:4px;white-space:nowrap}
+.pill.abierta{background:var(--emb);color:var(--emi)}.pill.proxima{background:var(--pk);color:var(--pki)}
+.pill.sin{border:1.5px dashed var(--mute)}.pill.cerrada{background:var(--soft);color:var(--mute)}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+.est{font-size:13px;color:var(--mute)}
+.c ul{margin:0;padding-left:18px;font-size:15px}
+.nota{font-size:15px;background:var(--soft);padding:10px 12px;border-radius:6px;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.empty{padding:40px 0;color:var(--mute)}
+.bach-sí{color:var(--em);font-weight:700}
+</style>
+<main class="band">
+  <div class="wrap">
+    <div class="list" id="list"><p class="empty">Cargando convocatorias…</p></div>
+  </div>
+</main>
+
+<style>
+.foot{border-top:2px solid var(--ink);font-size:15px;color:var(--mute)}
+.foot .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 40px}
+.foot h2{font-size:18px;color:var(--ink);margin-bottom:6px}
+.foot p{margin:0 0 8px}
+</style>
+<footer class="band foot">
+  <div class="wrap">
+    <div><h2>Cómo leer las fechas</h2><p>Una fecha con «estimada» viene del ciclo anterior o de una fuente no oficial. Úsala para prepararte, y confirma siempre en el enlace oficial antes de postular.</p></div>
+    <div><h2>Con bachiller</h2><p>«Sí» significa que la convocatoria lo acepta de forma expresa. «Probable» significa que piden un grado que dé acceso a maestría, como el bachiller peruano. «Confirmar» significa que conviene preguntar por correo.</p></div>
+    <div><h2>Actualización</h2><p>Una revisión automática semanal busca convocatorias nuevas y cambios de fecha y vuelve a publicar esta página. Tus guardadas y postuladas se quedan en este navegador.</p></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const TIPO={beca:'Beca',maestria:'Maestría',diplomado:'Diplomado',curso:'Curso',certificacion:'Certificación',tesis:'Fondo de tesis'};
+const MODO={online:'Online',presencial:'Presencial',mixto:'Semipresencial'};
+const FIN={completa:'Beca completa',parcial:'Beca parcial','sin beca':'Sin beca'};
+const AREA={clinica:'Ing. clínica',rehab:'Rehab y biomecánica',robotica:'Robótica',imagen:'Imagen médica',general:'General'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const t0=new Date();const today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+const days=d=>Math.round((d-today)/864e5);
+const fd=d=>d?`${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`:'';
+const R0=new Date(2026,10,1),R1=new Date(2027,10,1);
+const pct=d=>Math.max(0,Math.min(100,(d-R0)/(R1-R0)*100));
+let store={saved:{},done:{}};
+try{const s=JSON.parse(localStorage.getItem('becasIBM.v1')||'null');if(s)store={saved:s.saved||{},done:s.done||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('becasIBM.v1',JSON.stringify(store))}catch(e){}};
+let items=[],onlySaved=false;
+
+function status(it){
+  const a=pd(it.abre),c=pd(it.cierra);
+  if(c&&today>c)return{k:'cerrada',t:'Cerrada',d:`Cerró el ${fd(c)}`};
+  if(a&&today<a){const n=days(a);return{k:'proxima',t:'Por abrir',d:`Abre en ${n} día${n===1?'':'s'}`}}
+  if(c&&!a&&it.est){const n=days(c);return{k:'proxima',t:'Por confirmar',d:`Cierre estimado en ${n} días`}}
+  if(c){const n=days(c);return{k:'abierta',t:n===0?'Cierra hoy':'Abierta',d:n===0?'Último día':`Cierra en ${n} día${n===1?'':'s'}`}}
+  if(a)return{k:'abierta',t:'Abierta',d:'Sin fecha de cierre publicada'};
+  const e=pd(it.empieza);
+  if(e&&today<=e){const n=days(e);return{k:'abierta',t:'Inscripciones',d:`Empieza en ${n} días`}}
+  return{k:'sin',t:'Fecha por confirmar',d:it.inicio||''};
+}
+const order={abierta:0,proxima:1,sin:2,cerrada:3};
+function key(it){const s=it._s.k,a=pd(it.abre),c=pd(it.cierra),e=pd(it.empieza);
+  const d=s==='abierta'?(c||e||a):s==='proxima'?(a||c):c;return[order[s],d?d.getTime():9e15]}
+
+function figures(){
+  const open=items.filter(i=>i._s.k==='abierta');
+  const soon=items.filter(i=>i._s.k==='proxima'&&i.abre&&days(pd(i.abre))<=60);
+  $('#fOpen').textContent=open.length;$('#fSoon').textContent=soon.length;
+  const nx=open.filter(i=>i.cierra).sort((a,b)=>pd(a.cierra)-pd(b.cierra))[0];
+  if(nx){$('#fNext').textContent=nx.corto;const n=days(pd(nx.cierra));$('#fNextD').textContent=`próximo cierre: ${fd(pd(nx.cierra))}${nx.est?' (estimado)':''}, en ${n} día${n===1?'':'s'}`}
+  else{$('#fNext').textContent='Nada abierto ahora';$('#fNextD').textContent='revisa las que abren pronto'}
+}
+
+function gantt(){
+  const rows=items.filter(i=>i.abre||i.cierra||i.empieza).slice().sort((a,b)=>(pd(a.abre||a.cierra||a.empieza))-(pd(b.abre||b.cierra||b.empieza)));
+  const months=Array.from({length:12},(_,k)=>{const d=new Date(2026,10+k,1);return MES[d.getMonth()]+(d.getMonth()===0?' '+String(d.getFullYear()).slice(2):'')});
+  const tl=pct(today),nowL=(today>=R0&&today<R1)?`<span class="now" style="left:${tl}%"></span>`:'';
+  $('#gantt').innerHTML=`<div class="gr gh"><span class="gl"></span><div class="gt">${months.map(m=>`<span>${m}</span>`).join('')}</div></div>`+rows.map(it=>{
+    const a=pd(it.abre),c=pd(it.cierra),e=pd(it.empieza);let bar='';
+    if(c){const l=a?pct(a):Math.max(0,pct(c)-1.2),r=pct(c);bar=`<span class="gb ${it.est?'est':''} ${it._s.k==='cerrada'?'off':''}" style="left:${l}%;width:${Math.max(r-l,1.2)}%" title="${esc(fd(a))} – ${esc(fd(c))}"></span>`}
+    else if(a){bar=`<span class="gb ${it.est?'est':''}" style="left:${pct(a)}%;width:${100-pct(a)}%"></span>`}
+    if(e)bar+=`<span class="gd" style="left:${pct(e)}%" title="Inicio ${esc(fd(e))}"></span>`;
+    return`<div class="gr"><button class="gl" data-go="${esc(it.id)}">${esc(it.corto)}</button><div class="gt">${bar}${nowL}</div></div>`}).join('');
+}
+
+function card(it){
+  const s=it._s,a=pd(it.abre),c=pd(it.cierra),sv=!!store.saved[it.id],dn=!!store.done[it.id];
+  const bachT={'sí':'Sí','probable':'Probable','confirmar':'Confirmar por correo','no':'No'}[it.bach]||it.bach;
+  return`<article class="c" id="c-${esc(it.id)}">
+  <div class="tags"><span class="tag">${esc(TIPO[it.tipo]||it.tipo)}</span><span class="tag">${esc(FIN[it.fin]||it.fin)}</span><span class="tag">${esc(MODO[it.modo]||it.modo)}</span>${(it.area||[]).map(x=>`<span class="tag">${esc(AREA[x]||x)}</span>`).join('')}</div>
+  <h3>${esc(it.n)}</h3><div class="org">${esc(it.org)} · ${esc(it.pais)}</div>
+  <div class="st"><span class="pill ${s.k}">${esc(s.t)}</span><span>${esc(s.d)}</span></div>
+  <dl class="dl">
+    ${a?`<dt>Abre</dt><dd>${esc(fd(a))}</dd>`:''}${c?`<dt>Cierra</dt><dd>${esc(fd(c))}</dd>`:''}
+    <dt>Inicio</dt><dd>${esc(it.inicio||'Por confirmar')}</dd>
+    ${it.cubre?`<dt>Cubre</dt><dd>${esc(it.cubre)}</dd>`:''}${it.costo?`<dt>Costo</dt><dd>${esc(it.costo)}</dd>`:''}
+    <dt>Con bachiller</dt><dd class="bach-${esc(it.bach)}">${esc(bachT)}</dd>
+  </dl>
+  ${it.est&&(a||c)?'<div class="est">Fechas estimadas: confirma en el enlace oficial.</div>':''}
+  <div><b style="font-size:15px">Requisitos clave</b><ul>${(it.req||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+  ${it.nota?`<p class="nota">${esc(it.nota)}</p>`:''}
+  <div class="acts"><a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">Ver convocatoria</a>
+  <button class="tg" data-sv="${esc(it.id)}" aria-pressed="${sv}">${sv?'Guardada':'Guardar'}</button>
+  <button class="tg" data-dn="${esc(it.id)}" aria-pressed="${dn}">${dn?'Ya postulé':'Marcar postulada'}</button></div>
+</article>`}
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),fe=$('#fEst').value,ft=$('#fTipo').value,fa=$('#fArea').value,ff=$('#fFin').value;
+  const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const nq=norm(q);
+  const v=items.filter(it=>(!fe||it._s.k===fe)&&(!ft||it.tipo===ft)&&(!fa||(it.area||[]).includes(fa))&&(!ff||it.fin===ff)&&(!onlySaved||store.saved[it.id])&&(!nq||norm([it.n,it.org,it.pais,it.nota,(it.area||[]).map(x=>AREA[x]).join(' '),TIPO[it.tipo]].join(' ').toLowerCase()).includes(nq)));
+  $('#cnt').textContent=`${v.length} de ${items.length}`;
+  $('#list').innerHTML=v.length?v.map(card).join(''):`<p class="empty">${onlySaved?'Aún no guardaste ninguna. Toca «Guardar» en una ficha.':'Ninguna convocatoria coincide con estos filtros.'}</p>`;
+}
+
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){const id=g.dataset.go;['#q','#fEst','#fTipo','#fArea','#fFin'].forEach(s=>$(s).value='');onlySaved=false;$('#fSav').setAttribute('aria-pressed','false');render();
+    const el=document.getElementById('c-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2200)}return}
+  const s=e.target.closest('[data-sv]');if(s){const id=s.dataset.sv;store.saved[id]=!store.saved[id];if(!store.saved[id])delete store.saved[id];save();render();return}
+  const d=e.target.closest('[data-dn]');if(d){const id=d.dataset.dn;store.done[id]=!store.done[id];if(!store.done[id])delete store.done[id];save();render();return}
+});
+['#q','#fEst','#fTipo','#fArea','#fFin'].forEach(s=>$(s).addEventListener('input',render));
+$('#fSav').addEventListener('click',()=>{onlySaved=!onlySaved;$('#fSav').setAttribute('aria-pressed',String(onlySaved));render()});
+
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  items=(j.items||[]).map(it=>({...it,_s:status(it)}));
+  items.sort((a,b)=>{const ka=key(a),kb=key(b);return ka[0]-kb[0]||ka[1]-kb[1]});
+  const u=pd(j.actualizado);$('#upd').textContent=`Datos actualizados el ${fd(u)}. Se revisan solos cada semana.`;
+  figures();gantt();render();
+}).catch(()=>{$('#list').innerHTML='<p class="empty">No se pudieron cargar las convocatorias. Recarga la página en unos minutos.</p>';$('#upd').textContent='Sin conexión con los datos.'});
+}
+</script>
+</body>
+</html>
